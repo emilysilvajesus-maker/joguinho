@@ -3,15 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cyber Dodge</title>
+  <title>Space Defender</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div id="game-container">
-    <h1>CYBER DODGE</h1>
-    <div id="score">Pontos: <span id="score-value">0</span></div>
-    <canvas id="gameCanvas" width="400" height="500"></canvas>
-    <div id="controls">Use as setas ◄ ► do teclado para mover</div>
+    <div id="hud">
+      <div>Pontos: <span id="score">0</span></div>
+      <div>Vidas: <span id="lives">3</span></div>
+    </div>
+    <canvas id="gameCanvas" width="480" height="640"></canvas>
+    <div id="controls-hint">
+      Mova com o <b>Mouse</b> ou <b>Setas</b> | Atire com <b>Clique</b> ou <b>Espaço</b>
+    </div>
+    <button id="start-btn">Iniciar Jogo</button>
   </div>
   <script src="script.js"></script>
 </body>
