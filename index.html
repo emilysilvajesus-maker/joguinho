@@ -1,449 +1,569 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Dino Runner Deluxe</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Dino Runner Retro</title>
+  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
+  <!-- Google Fonts for Retro Arcade Vibe -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  
   <style>
-    * {
-      font-family: 'Outfit', sans-serif;
+    body {
+      font-family: 'Press Start 2P', monospace;
+      background-color: #0f172a;
+      touch-action: manipulation;
       user-select: none;
       -webkit-user-select: none;
-      touch-action: manipulation;
     }
-    body {
-      background: #0b0f19;
-      color: #f3f4f6;
-      overflow: hidden;
+
+    /* Pixelated canvas rendering */
+    canvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
     }
-    /* Glow effects for arcade feel */
-    .glow-text {
-      text-shadow: 0 0 12px rgba(59, 130, 246, 0.6);
+
+    .retro-shadow {
+      box-shadow: 0px 8px 0px #020617, 0px 0px 20px rgba(59, 130, 246, 0.2);
     }
-    .glow-box {
-      box-shadow: 0 0 25px rgba(59, 130, 246, 0.25);
+
+    .btn-press {
+      transition: all 0.05s ease;
+    }
+    .btn-press:active {
+      transform: translateY(4px);
+      box-shadow: 0px 2px 0px #020617 !important;
     }
   </style>
 </head>
-<body class="h-screen w-screen flex flex-col justify-center items-center p-2 md:p-6 bg-slate-950">
+<body class="min-h-screen flex flex-col items-center justify-center p-3 text-slate-100 overflow-hidden">
 
-  <div class="relative w-full max-w-4xl bg-slate-900 border border-slate-800 rounded-2xl p-4 md:p-6 shadow-2xl flex flex-col items-center overflow-hidden glow-box">
+  <!-- Container Principal -->
+  <div class="w-full max-w-4xl bg-slate-800 border-4 border-slate-700 rounded-2xl p-4 md:p-6 retro-shadow relative">
     
-    <!-- Top Bar / Scoreboard -->
-    <div class="w-full flex justify-between items-center mb-4 px-2">
+    <!-- Cabeçalho do Jogo -->
+    <div class="flex flex-col sm:flex-row justify-between items-center gap-3 mb-4 border-b-2 border-slate-700 pb-3">
       <div class="flex items-center gap-2">
-        <span class="inline-block w-3 h-3 rounded-full bg-emerald-400 animate-pulse"></span>
-        <h1 class="text-xl md:text-2xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-400 glow-text">
-          CYBER DINO
-        </h1>
+        <span class="text-2xl text-emerald-400">🦕</span>
+        <h1 class="text-base sm:text-lg text-emerald-400 tracking-wider">DINO RUNNER</h1>
       </div>
       
-      <div class="flex gap-4 text-sm md:text-lg font-bold">
-        <div class="bg-slate-800/80 border border-slate-700 px-3 py-1 rounded-lg text-slate-400">
-          HI: <span id="highScoreText" class="text-amber-400">00000</span>
-        </div>
-        <div class="bg-slate-800/80 border border-slate-700 px-3 py-1 rounded-lg text-slate-200">
-          SCORE: <span id="scoreText" class="text-emerald-400">00000</span>
-        </div>
+      <!-- Placar de Pontuação -->
+      <div class="flex gap-4 text-xs sm:text-sm bg-slate-900 px-4 py-2 rounded-lg border border-slate-700">
+        <div>HI: <span id="high-score-val" class="text-amber-400">00000</span></div>
+        <div>SCORE: <span id="score-val" class="text-white">00000</span></div>
       </div>
     </div>
 
-    <!-- Canvas Container -->
-    <div class="relative w-full aspect-[2/1] sm:aspect-[2.2/1] max-h-[420px] rounded-xl overflow-hidden bg-slate-950 border border-slate-800 shadow-inner">
-      <canvas id="gameCanvas" class="w-full h-full block cursor-pointer"></canvas>
-
-      <!-- Start Overlay -->
-      <div id="startOverlay" class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm flex flex-col justify-center items-center p-6 transition-opacity duration-300">
-        <div class="w-16 h-16 mb-4 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center shadow-lg shadow-blue-500/30">
-          <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-          </svg>
-        </div>
-        <h2 class="text-2xl md:text-3xl font-extrabold mb-2 text-white text-center">Pressione Espaço ou Toque para Começar</h2>
-        <p class="text-slate-400 text-sm md:text-base text-center max-w-md mb-6">
-          Desvie dos cactos e pterodáctilos. Quanto mais longe você chegar, mais rápido o jogo fica!
+    <!-- Canvas do Jogo -->
+    <div class="relative w-full aspect-[8/3] bg-slate-900 rounded-xl overflow-hidden border-2 border-slate-700">
+      <canvas id="gameCanvas" width="800" height="300" class="w-full h-full block"></canvas>
+      
+      <!-- Overlay de Início / Game Over -->
+      <div id="game-overlay" class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center z-10">
+        <h2 id="overlay-title" class="text-lg sm:text-2xl text-emerald-400 mb-2 leading-relaxed">PRONTO PARA CORRER?</h2>
+        <p id="overlay-subtitle" class="text-[10px] sm:text-xs text-slate-400 mb-6 max-w-md leading-loose">
+          Pressione <span class="text-amber-300">ESPAÇO</span>, toque na tela ou clique no botão abaixo para iniciar!
         </p>
-        <button id="startButton" class="px-8 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold rounded-xl shadow-lg shadow-blue-500/25 transition active:scale-95">
-          JOGAR AGORA
+        <button id="start-btn" class="btn-press bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-6 py-3 rounded-lg border-b-4 border-emerald-700 text-xs sm:text-sm cursor-pointer uppercase tracking-wider flex items-center gap-2">
+          <span>▶</span> INICIAR JOGO
         </button>
       </div>
+    </div>
 
-      <!-- Game Over Overlay -->
-      <div id="gameOverOverlay" class="absolute inset-0 bg-slate-950/90 backdrop-blur-sm flex flex-col justify-center items-center p-6 opacity-0 pointer-events-none transition-opacity duration-300">
-        <div class="text-red-500 font-black text-3xl md:text-500 text-4xl mb-2 tracking-widest animate-bounce">
-          GAME OVER
+    <!-- Painel de Controles e Instruções -->
+    <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-[10px] sm:text-xs text-slate-400">
+      <div class="flex items-center gap-4 flex-wrap justify-center">
+        <div class="bg-slate-900/60 px-3 py-1.5 rounded border border-slate-700/50">
+          <span class="text-emerald-400">ESPAÇO / ⬆</span> : Pular
         </div>
-        <p id="finalScoreText" class="text-slate-300 text-lg mb-6">Sua pontuação: 0</p>
-        <button id="restartButton" class="px-8 py-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold rounded-xl shadow-lg shadow-emerald-500/25 transition active:scale-95 flex items-center gap-2">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-          </svg>
-          Tentar Novamente
-        </button>
+        <div class="bg-slate-900/60 px-3 py-1.5 rounded border border-slate-700/50">
+          <span class="text-emerald-400">⬇</span> : Abaixar
+        </div>
       </div>
+      
+      <!-- Botão de Efeitos Sonoros -->
+      <button id="mute-btn" class="bg-slate-900 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded border border-slate-700 flex items-center gap-2 transition-colors">
+        🔊 <span id="sound-status">SOM ON</span>
+      </button>
     </div>
 
-    <!-- Controls Bar -->
-    <div class="w-full mt-4 grid grid-cols-2 md:grid-cols-3 gap-3 text-xs md:text-sm text-slate-400">
-      <div class="bg-slate-800/50 p-2.5 rounded-lg border border-slate-800 flex items-center gap-2">
-        <kbd class="px-2 py-1 bg-slate-700 text-slate-200 rounded font-mono text-xs shadow">Espaço</kbd> ou <kbd class="px-2 py-1 bg-slate-700 text-slate-200 rounded font-mono text-xs shadow">▲</kbd>
-        <span>Pular</span>
-      </div>
-      <div class="bg-slate-800/50 p-2.5 rounded-lg border border-slate-800 flex items-center gap-2">
-        <kbd class="px-2 py-1 bg-slate-700 text-slate-200 rounded font-mono text-xs shadow">Seta ▼</kbd>
-        <span>Abaixar</span>
-      </div>
-      <div class="col-span-2 md:col-span-1 bg-slate-800/50 p-2.5 rounded-lg border border-slate-800 flex items-center justify-center text-slate-300">
-        📱 Toque na tela para pular
-      </div>
+    <!-- Controles Touch para Mobile -->
+    <div class="mt-4 grid grid-cols-2 gap-3 sm:hidden">
+      <button id="touch-jump" class="btn-press bg-blue-600 active:bg-blue-500 text-white py-4 rounded-xl font-bold text-xs border-b-4 border-blue-800 flex justify-center items-center gap-1">
+        ⬆ PULAR
+      </button>
+      <button id="touch-duck" class="btn-press bg-indigo-600 active:bg-indigo-500 text-white py-4 rounded-xl font-bold text-xs border-b-4 border-indigo-800 flex justify-center items-center gap-1">
+        ⬇ ABAIXAR
+      </button>
     </div>
+
   </div>
 
   <script>
-    // Web Audio API Sound Synthesizer (No external sound files required)
-    const AudioContext = window.AudioContext || window.webkitAudioContext;
-    let audioCtx = null;
-
-    function initAudio() {
-      if (!audioCtx) {
-        audioCtx = new AudioContext();
+    // Web Audio Synthesizer para sons 8-bit sem depender de arquivos externos
+    class SoundEffects {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
       }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
-    }
 
-    function playSound(type) {
-      if (!audioCtx) return;
-      try {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        const now = audioCtx.currentTime;
-
-        if (type === 'jump') {
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(180, now);
-          osc.frequency.exponentialRampToValueAtTime(480, now + 0.12);
-          gain.gain.setValueAtTime(0.15, now);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
-          osc.start(now);
-          osc.stop(now + 0.12);
-        } else if (type === 'score') {
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(587.33, now); // D5
-          osc.frequency.setValueAtTime(880, now + 0.08); // A5
-          gain.gain.setValueAtTime(0.12, now);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
-          osc.start(now);
-          osc.stop(now + 0.2);
-        } else if (type === 'hit') {
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(150, now);
-          osc.frequency.exponentialRampToValueAtTime(40, now + 0.25);
-          gain.gain.setValueAtTime(0.3, now);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
-          osc.start(now);
-          osc.stop(now + 0.25);
+      init() {
+        if (!this.ctx) {
+          this.ctx = new (window.AudioContext || window.webkitAudioContext)();
         }
-      } catch (e) {
-        console.error(e);
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playJump() {
+        if (this.muted) return;
+        this.init();
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(150, this.ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(600, this.ctx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0.1, this.ctx.currentTime);
+        gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + 0.12);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.12);
+      }
+
+      playScore() {
+        if (this.muted) return;
+        this.init();
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, this.ctx.currentTime); // D5
+        osc.frequency.setValueAtTime(880, this.ctx.currentTime + 0.08); // A5
+        gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
+        gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + 0.2);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.2);
+      }
+
+      playHit() {
+        if (this.muted) return;
+        this.init();
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(120, this.ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(30, this.ctx.currentTime + 0.25);
+        gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
+        gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + 0.25);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.25);
       }
     }
+
+    const sfx = new SoundEffects();
 
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
 
-    const startOverlay = document.getElementById('startOverlay');
-    const gameOverOverlay = document.getElementById('gameOverOverlay');
-    const startButton = document.getElementById('startButton');
-    const restartButton = document.getElementById('restartButton');
-    const scoreText = document.getElementById('scoreText');
-    const highScoreText = document.getElementById('highScoreText');
-    const finalScoreText = document.getElementById('finalScoreText');
+    const scoreValEl = document.getElementById('score-val');
+    const highScoreValEl = document.getElementById('high-score-val');
+    const overlay = document.getElementById('game-overlay');
+    const overlayTitle = document.getElementById('overlay-title');
+    const overlaySubtitle = document.getElementById('overlay-subtitle');
+    const startBtn = document.getElementById('start-btn');
+    const muteBtn = document.getElementById('mute-btn');
+    const soundStatus = document.getElementById('sound-status');
 
-    // Canvas scaling for high-DPI crisp rendering
-    const CANVAS_WIDTH = 800;
-    const CANVAS_HEIGHT = 360;
-    canvas.width = CANVAS_WIDTH;
-    canvas.height = CANVAS_HEIGHT;
+    // Mudo Toggle
+    muteBtn.addEventListener('click', () => {
+      sfx.muted = !sfx.muted;
+      soundStatus.textContent = sfx.muted ? 'SOM OFF' : 'SOM ON';
+      muteBtn.classList.toggle('text-slate-500', sfx.muted);
+    });
 
-    // Game Variables
-    let gameState = 'MENU'; // 'MENU', 'PLAYING', 'GAMEOVER'
+    // Constantes físicas e do jogo
+    const GROUND_Y = 250;
+    const GRAVITY = 0.65;
+    
+    let gameState = 'START'; // 'START', 'PLAYING', 'GAMEOVER'
+    let gameSpeed = 6;
     let score = 0;
-    let highScore = 0;
-    let gameSpeed = 7;
+    let highScore = localStorage.getItem('dino_high_score') || 0;
     let frameCount = 0;
+    let nightMode = false;
 
-    // Environment Colors / Day-Night Cycle
-    let skyHue = 220; // Slate/Night theme accent
+    highScoreValEl.textContent = String(Math.floor(highScore)).padStart(5, '0');
 
-    // Dino Character Object
     const dino = {
-      x: 80,
-      y: 0,
-      width: 44,
-      height: 52,
-      normalHeight: 52,
-      duckHeight: 30,
-      velocityY: 0,
-      gravity: 0.7,
-      jumpForce: -13.5,
-      isGrounded: false,
+      x: 50,
+      y: GROUND_Y - 44,
+      width: 40,
+      height: 44,
+      vy: 0,
+      isJumping: false,
       isDucking: false,
       legFrame: 0,
-
+      
       reset() {
-        this.y = CANVAS_HEIGHT - 60 - this.normalHeight;
-        this.height = this.normalHeight;
-        this.velocityY = 0;
-        this.isGrounded = true;
+        this.y = GROUND_Y - 44;
+        this.vy = 0;
+        this.isJumping = false;
         this.isDucking = false;
+        this.width = 40;
+        this.height = 44;
       },
 
       jump() {
-        if (this.isGrounded && !this.isDucking) {
-          this.velocityY = this.jumpForce;
-          this.isGrounded = false;
-          playSound('jump');
-          createDustParticles(this.x + this.width / 2, this.y + this.height, 8);
+        if (!this.isJumping) {
+          this.vy = -12.5;
+          this.isJumping = true;
+          this.isDucking = false;
+          sfx.playJump();
         }
       },
 
       duck(enable) {
-        if (!this.isGrounded) return;
-        if (enable && !this.isDucking) {
-          this.isDucking = true;
-          this.height = this.duckHeight;
-          this.y = CANVAS_HEIGHT - 60 - this.duckHeight;
-        } else if (!enable && this.isDucking) {
-          this.isDucking = false;
-          this.height = this.normalHeight;
-          this.y = CANVAS_HEIGHT - 60 - this.normalHeight;
+        if (this.isJumping) return;
+        this.isDucking = enable;
+        if (enable) {
+          this.height = 26;
+          this.y = GROUND_Y - 26;
+          this.width = 52;
+        } else {
+          this.height = 44;
+          this.y = GROUND_Y - 44;
+          this.width = 40;
         }
       },
 
       update() {
-        // Apply Gravity
-        this.velocityY += this.gravity;
-        this.y += this.velocityY;
+        // Gravidade e Pulo
+        if (this.isJumping) {
+          this.y += this.vy;
+          this.vy += GRAVITY;
 
-        const groundY = CANVAS_HEIGHT - 60 - this.height;
-
-        if (this.y >= groundY) {
-          if (!this.isGrounded) {
-            // Landed
-            createDustParticles(this.x + this.width / 2, groundY + this.height, 5);
+          if (this.y >= GROUND_Y - this.height) {
+            this.y = GROUND_Y - this.height;
+            this.isJumping = false;
+            this.vy = 0;
           }
-          this.y = groundY;
-          this.velocityY = 0;
-          this.isGrounded = true;
         }
 
-        // Animate legs when running
-        if (this.isGrounded) {
-          this.legFrame += gameSpeed * 0.05;
+        // Animação de pernas ao correr
+        if (frameCount % 6 === 0) {
+          this.legFrame = (this.legFrame + 1) % 2;
         }
       },
 
       draw() {
-        ctx.save();
-        
-        // Dino Shadow
-        ctx.fillStyle = 'rgba(0,0,0,0.25)';
-        ctx.beginPath();
-        const shadowY = CANVAS_HEIGHT - 58;
-        ctx.ellipse(this.x + this.width / 2, shadowY, this.width / 1.8, 5, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Dino Body Color (Neon Cyber Green / Cyan Gradient)
-        const gradient = ctx.createLinearGradient(this.x, this.y, this.x + this.width, this.y + this.height);
-        gradient.addColorStop(0, '#38bdf8'); // Sky blue
-        gradient.addColorStop(1, '#818cf8'); // Indigo
-        ctx.fillStyle = gradient;
+        ctx.fillStyle = nightMode ? '#f8fafc' : '#1e293b';
 
         if (this.isDucking) {
-          // Ducking Dino Shape
-          ctx.beginPath();
-          ctx.roundRect(this.x, this.y + 6, this.width + 12, this.height - 6, 8);
-          ctx.fill();
+          // Dino abaixado
+          ctx.fillRect(this.x, this.y + 8, 44, 18); // Corpo
+          ctx.fillRect(this.x + 36, this.y, 16, 16); // Cabeça estendida
+          ctx.fillStyle = nightMode ? '#0f172a' : '#f8fafc';
+          ctx.fillRect(this.x + 44, this.y + 4, 4, 4); // Olho
+          ctx.fillStyle = nightMode ? '#f8fafc' : '#1e293b';
 
-          // Eye
-          ctx.fillStyle = '#0f172a';
-          ctx.beginPath();
-          ctx.arc(this.x + this.width + 4, this.y + 12, 3, 0, Math.PI * 2);
-          ctx.fill();
+          // Pernas curtas
+          if (this.legFrame === 0) {
+            ctx.fillRect(this.x + 10, this.y + 24, 6, 4);
+          } else {
+            ctx.fillRect(this.x + 30, this.y + 24, 6, 4);
+          }
         } else {
-          // Standing Dino Body
-          ctx.beginPath();
-          ctx.roundRect(this.x, this.y + 12, this.width - 6, this.height - 18, 8);
-          ctx.fill();
+          // Dino em pé (Anatomia em Pixel Art)
+          // Cabeça e Bico
+          ctx.fillRect(this.x + 18, this.y, 22, 16);
+          ctx.fillRect(this.x + 28, this.y + 12, 12, 4);
+          // Olho
+          ctx.fillStyle = nightMode ? '#0f172a' : '#ffffff';
+          ctx.fillRect(this.x + 24, this.y + 4, 4, 4);
+          ctx.fillStyle = nightMode ? '#f8fafc' : '#1e293b';
 
-          // Head
-          ctx.beginPath();
-          ctx.roundRect(this.x + 10, this.y, this.width - 2, 24, 6);
-          ctx.fill();
+          // Corpo e Braço
+          ctx.fillRect(this.x + 10, this.y + 16, 20, 18);
+          ctx.fillRect(this.x + 26, this.y + 20, 6, 4); // Braço
 
-          // Eye
-          ctx.fillStyle = '#0f172a';
-          ctx.beginPath();
-          ctx.arc(this.x + this.width, this.y + 7, 3.5, 0, Math.PI * 2);
-          ctx.fill();
+          // Cauda
+          ctx.fillRect(this.x, this.y + 16, 10, 10);
+          ctx.fillRect(this.x + 4, this.y + 12, 6, 4);
 
-          // Eye Glint
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          ctx.arc(this.x + this.width + 1, this.y + 6, 1, 0, Math.PI * 2);
-          ctx.fill();
-
-          // Legs Animation
-          ctx.strokeStyle = '#38bdf8';
-          ctx.lineWidth = 4;
-          ctx.lineCap = 'round';
-
-          const legOffset = Math.sin(this.legFrame) * 8;
-          
-          // Left Leg
-          ctx.beginPath();
-          ctx.moveTo(this.x + 12, this.y + this.height - 10);
-          ctx.lineTo(this.x + 12 + (this.isGrounded ? legOffset : 4), this.y + this.height);
-          ctx.stroke();
-
-          // Right Leg
-          ctx.beginPath();
-          ctx.moveTo(this.x + 26, this.y + this.height - 10);
-          ctx.lineTo(this.x + 26 - (this.isGrounded ? legOffset : -4), this.y + this.height);
-          ctx.stroke();
+          // Pernas
+          if (this.isJumping) {
+            ctx.fillRect(this.x + 12, this.y + 34, 6, 8);
+            ctx.fillRect(this.x + 24, this.y + 34, 6, 8);
+          } else {
+            if (this.legFrame === 0) {
+              ctx.fillRect(this.x + 12, this.y + 34, 6, 10);
+              ctx.fillRect(this.x + 24, this.y + 34, 6, 4);
+            } else {
+              ctx.fillRect(this.x + 12, this.y + 34, 6, 4);
+              ctx.fillRect(this.x + 24, this.y + 34, 6, 10);
+            }
+          }
         }
-
-        ctx.restore();
       }
     };
 
-    // Dust Particles System
-    let particles = [];
-
-    function createDustParticles(x, y, count = 5) {
-      for (let i = 0; i < count; i++) {
-        particles.push({
-          x: x,
-          y: y,
-          vx: (Math.random() - 0.8) * 3,
-          vy: (Math.random() - 0.5) * 1.5,
-          size: Math.random() * 3 + 1,
-          alpha: 1
-        });
-      }
-    }
-
-    function updateAndDrawParticles() {
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.alpha -= 0.03;
-
-        if (p.alpha <= 0) {
-          particles.splice(i, 1);
-          continue;
-        }
-
-        ctx.fillStyle = `rgba(148, 163, 184, ${p.alpha})`;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    // Clouds Background
-    let clouds = [];
-    function spawnCloud() {
-      if (Math.random() < 0.015) {
-        clouds.push({
-          x: CANVAS_WIDTH + 50,
-          y: Math.random() * 120 + 20,
-          width: Math.random() * 50 + 40,
-          speed: Math.random() * 0.8 + 0.4
-        });
-      }
-    }
-
-    function updateAndDrawClouds() {
-      for (let i = clouds.length - 1; i >= 0; i--) {
-        const c = clouds[i];
-        c.x -= c.speed;
-        if (c.x + c.width < -50) {
-          clouds.splice(i, 1);
-          continue;
-        }
-
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
-        ctx.beginPath();
-        ctx.roundRect(c.x, c.y, c.width, 18, 10);
-        ctx.fill();
-      }
-    }
-
     let obstacles = [];
+    let clouds = [];
 
     class Obstacle {
       constructor() {
-        this.type = Math.random() > 0.35 || score < 250 ? 'cactus' : 'bird';
-        this.x = CANVAS_WIDTH + 30;
+        this.markedForDeletion = false;
+        
+        // Decidir se cria Cacto ou Pterodáctilo (pássaro)
+        const isBird = score > 150 && Math.random() < 0.3;
 
-        if (this.type === 'cactus') {
-          this.width = Math.random() > 0.5 ? 26 : 46; // single vs double
-          this.height = Math.random() * 15 + 40;
-          this.y = CANVAS_HEIGHT - 60 - this.height;
-        } else {
-          // Bird
-          this.width = 38;
-          this.height = 28;
-          // 2 heights for bird: low (must duck) or high (can jump or stay low)
-          const isLow = Math.random() > 0.5;
-          this.y = isLow ? CANVAS_HEIGHT - 60 - 32 : CANVAS_HEIGHT - 60 - 75;
+        if (isBird) {
+          this.type = 'bird';
+          this.width = 36;
+          this.height = 26;
+          this.x = canvas.width + 50;
+          // Pterodáctilo voa em 2 alturas distintas (alto ou médio/baixo)
+          this.y = Math.random() < 0.5 ? GROUND_Y - 30 : GROUND_Y - 58;
           this.wingFrame = 0;
+        } else {
+          this.type = 'cactus';
+          this.size = Math.random() < 0.5 ? 'small' : 'large';
+          this.count = Math.floor(Math.random() * 3) + 1; // 1 a 3 cactos juntos
+
+          if (this.size === 'small') {
+            this.width = 16 * this.count;
+            this.height = 32;
+          } else {
+            this.width = 24 * this.count;
+            this.height = 46;
+          }
+
+          this.x = canvas.width + 50;
+          this.y = GROUND_Y - this.height;
         }
       }
 
       update() {
         this.x -= gameSpeed;
-        if (this.type === 'bird') {
-          this.wingFrame += 0.15;
+        if (this.x + this.width < -20) {
+          this.markedForDeletion = true;
+        }
+
+        if (this.type === 'bird' && frameCount % 12 === 0) {
+          this.wingFrame = (this.wingFrame + 1) % 2;
         }
       }
 
       draw() {
+        ctx.fillStyle = nightMode ? '#34d399' : '#15803d'; // Cor Verde Cacto
+
         if (this.type === 'cactus') {
-          ctx.fillStyle = '#10b981'; // Emerald Green Cactus
-          ctx.beginPath();
-          ctx.roundRect(this.x, this.y, this.width, this.height, 6);
-          ctx.fill();
+          // Desenhar Cacto(s)
+          const singleWidth = this.width / this.count;
+          for (let i = 0; i < this.count; i++) {
+            const cx = this.x + i * singleWidth;
+            // Tronco principal
+            ctx.fillRect(cx + singleWidth * 0.3, this.y, singleWidth * 0.4, this.height);
+            // Braço esquerdo
+            ctx.fillRect(cx + singleWidth * 0.1, this.y + this.height * 0.3, singleWidth * 0.3, 6);
+            ctx.fillRect(cx + singleWidth * 0.1, this.y + this.height * 0.15, 4, this.height * 0.2);
+            // Braço direito
+            ctx.fillRect(cx + singleWidth * 0.6, this.y + this.height * 0.4, singleWidth * 0.3, 6);
+            ctx.fillRect(cx + singleWidth * 0.8, this.y + this.height * 0.25, 4, this.height * 0.2);
+          }
+        } else if (this.type === 'bird') {
+          // Desenhar Pterodáctilo
+          ctx.fillStyle = nightMode ? '#f43f5e' : '#be123c';
+          // Corpo
+          ctx.fillRect(this.x + 8, this.y + 10, 20, 10);
+          ctx.fillRect(this.x + 24, this.y + 4, 10, 8); // Cabeça/Bico
+          
+          // Asas (Animação)
+          if (this.wingFrame === 0) {
+            // Asa para cima
+            ctx.fillRect(this.x + 12, this.y - 4, 8, 14);
+          } else {
+            // Asa para baixo
+            ctx.fillRect(this.x + 12, this.y + 14, 8, 12);
+          }
+        }
+      }
+    }
 
-          // Spikes/Details
-          ctx.fillStyle = '#059669';
-          ctx.fillRect(this.x + 4, this.y + 8, this.width - 8, 4);
+    class Cloud {
+      constructor() {
+        this.x = canvas.width + Math.random() * 100;
+        this.y = 30 + Math.random() * 80;
+        this.width = 46 + Math.random() * 20;
+        this.speed = 0.8 + Math.random() * 0.8;
+        this.markedForDeletion = false;
+      }
+
+      update() {
+        this.x -= this.speed;
+        if (this.x + this.width < -50) this.markedForDeletion = true;
+      }
+
+      draw() {
+        ctx.fillStyle = nightMode ? '#334155' : '#cbd5e1';
+        ctx.fillRect(this.x + 10, this.y, this.width - 20, 12);
+        ctx.fillRect(this.x, this.y + 4, this.width, 8);
+      }
+    }
+
+    // Chão e Pista
+    let groundOffset = 0;
+    function drawGround() {
+      groundOffset = (groundOffset + gameSpeed) % 20;
+      
+      ctx.strokeStyle = nightMode ? '#475569' : '#94a3b8';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, GROUND_Y);
+      ctx.lineTo(canvas.width, GROUND_Y);
+      ctx.stroke();
+
+      // Detalhes da terra em movimento
+      ctx.fillStyle = nightMode ? '#475569' : '#94a3b8';
+      for (let i = 0; i < canvas.width + 20; i += 25) {
+        const x = i - groundOffset;
+        if ((i / 25) % 2 === 0) {
+          ctx.fillRect(x, GROUND_Y + 8, 10, 2);
+          ctx.fillRect(x + 12, GROUND_Y + 16, 4, 2);
         } else {
-          // Pterodactyl Bird
-          ctx.fillStyle = '#f43f5e'; // Vibrant Rose/Red Bird
-          ctx.beginPath();
-          ctx.roundRect(this.x, this.y + 6, this.width, 14, 6);
-          ctx.fill();
+          ctx.fillRect(x + 5, GROUND_Y + 12, 6, 2);
+        }
+      }
+    }
 
-          // Beak
-          ctx.fillStyle = '#fbbf24';
-          ctx.beginPath();
-          ctx.moveTo(this.x, this.y + 12);
-          ctx.lineTo(this.x - 8, this.y + 15);
-          ctx.lineTo(this.x, this.y + 18);
-          ctx.fill();
+    function checkCollision(rect1, rect2) {
+      // Hitbox levemente ajustada (margem de tolerância para o jogador)
+      const padding = 6;
+      return (
+        rect1.x + padding < rect2.x + rect2.width &&
+        rect1.x + rect1.width - padding > rect2.x &&
+        rect1.y + padding < rect2.y + rect2.height &&
+        rect1.y + rect1.height - padding > rect2.y
+      );
+    }
 
-          // Animated Wings
-          const wingY = Math.sin(this.wingFrame) * 12;
-          ctx.fillStyle = '#e11d48';
-          ctx.
+    const keys = {};
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' || e.code === 'ArrowUp') {
+        e.preventDefault();
+        if (gameState === 'PLAYING') {
+          dino.jump();
+        } else if (gameState === 'START' || gameState === 'GAMEOVER') {
+          startGame();
+        }
+      }
+
+      if (e.code === 'ArrowDown') {
+        e.preventDefault();
+        if (gameState === 'PLAYING') {
+          dino.duck(true);
+        }
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'ArrowDown') {
+        if (gameState === 'PLAYING') {
+          dino.duck(false);
+        }
+      }
+    });
+
+    // Eventos Touch / Botões Virtuais
+    document.getElementById('touch-jump').addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      if (gameState === 'PLAYING') dino.jump();
+      else if (gameState === 'START' || gameState === 'GAMEOVER') startGame();
+    });
+
+    document.getElementById('touch-duck').addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      if (gameState === 'PLAYING') dino.duck(true);
+    });
+
+    document.getElementById('touch-duck').addEventListener('touchend', (e) => {
+      e.preventDefault();
+      if (gameState === 'PLAYING') dino.duck(false);
+    });
+
+    // Clique direto no Canvas para pular/iniciar
+    canvas.addEventListener('mousedown', () => {
+      if (gameState === 'PLAYING') dino.jump();
+      else if (gameState === 'START' || gameState === 'GAMEOVER') startGame();
+    });
+
+    startBtn.addEventListener('click', () => {
+      startGame();
+    });
+
+    function startGame() {
+      sfx.init();
+      gameState = 'PLAYING';
+      score = 0;
+      gameSpeed = 6;
+      frameCount = 0;
+      obstacles = [];
+      clouds = [];
+      nightMode = false;
+      dino.reset();
+
+      overlay.classList.add('hidden');
+    }
+
+    function gameOver() {
+      gameState = 'GAMEOVER';
+      sfx.playHit();
+
+      if (score > highScore) {
+        highScore = score;
+        localStorage.setItem('dino_high_score', highScore);
+        highScoreValEl.textContent = String(Math.floor(highScore)).padStart(5, '0');
+      }
+
+      overlayTitle.textContent = "FIM DE JOGO!";
+      overlaySubtitle.innerHTML = `Sua Pontuação: <span class="text-emerald-400 font-bold">${Math.floor(score)}</span>`;
+      startBtn.innerHTML = `<span>🔄</span> JOGAR NOVAMENTE`;
+      overlay.classList.remove('hidden');
+    }
+
+    let nextObstacleFrame = 0;
+
+    function gameLoop() {
+      frameCount++;
+
+      // Atualizar Fundo conforme o Estado
+      if (nightMode) {
+        ctx.fillStyle = '#0f172a'; // Céu Noturno
+      } else {
+        ctx.fillStyle = '#f8fafc'; // Céu Diurno
+      }
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Gerar Nuvens
+      if (frameCount % 120 === 0 && Math.random() < 0.6) {
+        clouds.push(new Cloud());
+      }
+
+      // Atualizar e Desenhar Nuvens
+      clouds.forEach((cloud, index) => {
+        if (gameState === 'PLAYING') cloud.update();
+        cloud.draw();
+        if (cloud.markedForDeletion) clouds.splice(index, 1);
+      });
+
+      // Desenhar Chão
